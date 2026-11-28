@@ -2,7 +2,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
-static bool read_pressed(const button_config_t *cfg) {
+static bool read_pressed(const button_config_t *cfg)
+{
   const GPIO_PinState level = HAL_GPIO_ReadPin(cfg->port, cfg->pin_mask);
   return cfg->active_low ? (level == GPIO_PIN_RESET) : (level == GPIO_PIN_SET);
 }
@@ -10,15 +11,18 @@ static bool read_pressed(const button_config_t *cfg) {
 /* Регістр EXTI->IMR спільний для всіх ліній. Read-modify-write з головного
  * циклу може перервати ISR іншої кнопки, і її зміна загубиться.
  * Тому модифікація в критичній секції зі збереженням стану PRIMASK. */
-static void exti_line_enable(uint16_t pin_mask) {
+static void exti_line_enable(uint16_t pin_mask)
+{
   const uint32_t primask = __get_PRIMASK();
   __disable_irq();
   EXTI->IMR |= pin_mask;
   __set_PRIMASK(primask);
 }
 
-button_status_t button_init(button_t *btn, const button_config_t *config) {
-  if ((btn == NULL) || (config == NULL) || (config->port == NULL)) {
+button_status_t button_init(button_t *btn, const button_config_t *config)
+{
+  if ((btn == NULL) || (config == NULL) || (config->port == NULL))
+  {
     return BUTTON_ERR_PARAM;
   }
 
@@ -33,8 +37,10 @@ button_status_t button_init(button_t *btn, const button_config_t *config) {
 }
 
 /* Контекст переривання: мінімум роботи, без printf і очікувань. */
-void button_irq_handler(button_t *btn) {
-  if ((btn == NULL) || (btn->config == NULL)) {
+void button_irq_handler(button_t *btn)
+{
+  if ((btn == NULL) || (btn->config == NULL))
+  {
     return; /* ще не ініціалізовано: HAL уже скинув прапорець, ігноруємо */
   }
   /* Блокування лінії на час антибрязкоту: один фронт = одне переривання
@@ -46,7 +52,8 @@ void button_irq_handler(button_t *btn) {
   btn->edge_pending = true;
 }
 
-void button_process(button_t *btn) {
+void button_process(button_t *btn)
+{
   const uint32_t now_tick = HAL_GetTick();
   bool now;
 
@@ -54,16 +61,18 @@ void button_process(button_t *btn) {
    * produces no edges and therefore no interrupts. */
   if (btn->stable_state && !btn->long_fired &&
       (btn->config->long_press_ms > 0U) &&
-      ((now_tick - btn->press_tick) >= btn->config->long_press_ms)) {
+      ((now_tick - btn->press_tick) >= btn->config->long_press_ms))
+  {
     btn->long_fired = true;
     btn->long_event = true;
   }
 
-
-  if (!btn->edge_pending) {
+  if (!btn->edge_pending)
+  {
     return;
   }
-  if ((now_tick - btn->last_edge_tick) < btn->config->debounce_ms) {
+  if ((now_tick - btn->last_edge_tick) < btn->config->debounce_ms)
+  {
     return;
   }
 
@@ -77,13 +86,17 @@ void button_process(button_t *btn) {
   exti_line_enable(btn->config->pin_mask);
 
   now = read_pressed(btn->config);
-  if (now != btn->stable_state) {
+  if (now != btn->stable_state)
+  {
     btn->stable_state = now;
-    if (now) {
+    if (now)
+    {
       /* pressed: start timing from the real edge, not from after debounce */
       btn->press_tick = edge_tick;
       btn->long_fired = false;
-    } else if (!btn->long_fired) {
+    }
+    else if (!btn->long_fired)
+    {
       /* released before the threshold -> short press */
       btn->press_event = true;
     }
@@ -92,13 +105,15 @@ void button_process(button_t *btn) {
 
 bool button_is_pressed(const button_t *btn) { return btn->stable_state; }
 
-bool button_was_pressed(button_t *btn) {
+bool button_was_pressed(button_t *btn)
+{
   const bool event = btn->press_event;
   btn->press_event = false;
   return event;
 }
 
-bool button_was_long_pressed(button_t *btn) {
+bool button_was_long_pressed(button_t *btn)
+{
   const bool event = btn->long_event;
   btn->long_event = false;
   return event;

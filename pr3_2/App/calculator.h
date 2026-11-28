@@ -2,7 +2,8 @@
 
 #include <stdint.h>
 
-typedef enum {
+typedef enum
+{
     CALCULATOR_ACTION_SUM,
     CALCULATOR_ACTION_SUBTRACT,
     CALCULATOR_ACTION_MULTIPLY,
@@ -11,12 +12,14 @@ typedef enum {
     CALCULATOR_ACTION_LENGTH
 } calculator_action_t;
 
-typedef enum {
+typedef enum
+{
     CALCULATOR_STATE_OPERAND_ENTRY,
     CALCULATOR_STATE_ACTION_ENTRY,
 } calculator_enter_state_t;
 
-typedef struct {
+typedef struct
+{
     int64_t value;
     int64_t operand;
     calculator_action_t action;

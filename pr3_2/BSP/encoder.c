@@ -5,7 +5,8 @@
 #include "stm32_hal_legacy.h"
 #include "stm32f4xx_hal_gpio.h"
 
-static void pin_init(const encoder_pin_config_t *pin_config) {
+static void pin_init(const encoder_pin_config_t *pin_config)
+{
   GPIO_InitTypeDef init = {0};
 
   gpio_clk_enable(pin_config->port);
@@ -25,7 +26,8 @@ static void pin_init(const encoder_pin_config_t *pin_config) {
   HAL_GPIO_Init(pin_config->port, &init);
 }
 
-static bool config_is_valid(encoder_config_t *cfg) {
+static bool config_is_valid(encoder_config_t *cfg)
+{
   return (cfg != NULL) &&
          (cfg->ch_a_config.port != NULL) &&
          (cfg->ch_b_config.port != NULL) &&
@@ -33,18 +35,21 @@ static bool config_is_valid(encoder_config_t *cfg) {
          (cfg->input_filter <= ENCODER_FILTER_MAX);
 }
 
-encoder_status_t encoder_init(encoder_t *enc, encoder_config_t *config) {
+encoder_status_t encoder_init(encoder_t *enc, encoder_config_t *config)
+{
   /* Налаштування вхідних каналів таймера для режиму енкодера.
    * {0} обнуляє всі поля, щоб не лишилося випадкових значень зі стеку. */
   TIM_Encoder_InitTypeDef enc_hw_cfg = {0};
 
   /* ---------- Перевірка вхідних даних ---------- */
-  if ((enc == NULL) || !config_is_valid(config)) {
+  if ((enc == NULL) || !config_is_valid(config))
+  {
     return ENCODER_ERR_PARAM;
   }
   /* Без тактування таймер не реагує на запис у регістри.
    * false = таймер не підтримується драйвером. */
-  if (!tim_clock_enable(config->tim_instance)) {
+  if (!tim_clock_enable(config->tim_instance))
+  {
     return ENCODER_ERR_PARAM;
   }
 
@@ -129,13 +134,15 @@ encoder_status_t encoder_init(encoder_t *enc, encoder_config_t *config) {
   /* Записує налаштування в регістри (CR1, ARR, PSC, SMCR, CCMR1, CCER).
    * Викликає слабку HAL_TIM_Encoder_MspInit(): якщо CubeMX згенерував її
    * для цього таймера, вона перезапише налаштування пінів. */
-  if (HAL_TIM_Encoder_Init(&enc->tim_handle, &enc_hw_cfg) != HAL_OK) {
+  if (HAL_TIM_Encoder_Init(&enc->tim_handle, &enc_hw_cfg) != HAL_OK)
+  {
     return ENCODER_ERR_HAL;
   }
 
   /* Вмикає обидва канали (CC1E, CC2E) і сам лічильник (CEN).
    * Після цього таймер рахує повністю апаратно, без участі CPU. */
-  if (HAL_TIM_Encoder_Start(&enc->tim_handle, TIM_CHANNEL_ALL) != HAL_OK) {
+  if (HAL_TIM_Encoder_Start(&enc->tim_handle, TIM_CHANNEL_ALL) != HAL_OK)
+  {
     return ENCODER_ERR_HAL;
   }
 
@@ -146,7 +153,8 @@ encoder_status_t encoder_init(encoder_t *enc, encoder_config_t *config) {
   return ENCODER_OK;
 }
 
-int32_t encoder_get_step(encoder_t *enc) {
+int32_t encoder_get_step(encoder_t *enc)
+{
   const int16_t now = (int16_t)__HAL_TIM_GET_COUNTER(&enc->tim_handle);
   const int16_t diff = (int16_t)(now - enc->last_count);
   const int16_t cpd = enc->config.counts_per_detent;
@@ -163,7 +171,7 @@ int32_t encoder_get_step(encoder_t *enc) {
 
 void encoder_reset(encoder_t *encoder)
 {
-    __HAL_TIM_SetCounter(&encoder->tim_handle, 0U);
-    encoder->last_count = 0;
-    encoder->residual = 0;
+  __HAL_TIM_SetCounter(&encoder->tim_handle, 0U);
+  encoder->last_count = 0;
+  encoder->residual = 0;
 }
