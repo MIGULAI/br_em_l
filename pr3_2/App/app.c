@@ -118,9 +118,11 @@ void app_run(void)
     }
 
     case CALCULATOR_STATE_ACTION_ENTRY:
+    {
       calculator_action_t new_action = (calculator_action_t)((calculator.action + step + CALCULATOR_ACTION_LENGTH) % CALCULATOR_ACTION_LENGTH);
       calculator_set_action(&calculator, new_action);
       break;
+    }
     }
     print_calculator_state(&calculator);
   }
