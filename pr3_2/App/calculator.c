@@ -146,7 +146,7 @@ static void calculator_calculate(calculator_t *calc, int64_t operand)
     }
     if (result > INT32_MAX) {
         result = INT32_MAX;
-    } else if (result < INT32_MAX) {
+    } else if (result < INT32_MIN) {
         result = INT32_MIN;
     }
     print_calculator_result(calc, result);
