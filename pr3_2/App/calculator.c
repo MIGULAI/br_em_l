@@ -4,12 +4,8 @@
 calculator_t calculator_init(int32_t initial_value)
 {
     calculator_t calc;
+    calculator_reset(&calc);
     calc.value = initial_value;
-    calc.action = CALCULATOR_ACTION_SUM;
-    calc.operand = 0;
-    calc.active = 0; // Start with the first operand as active
-    calc.state = CALCULATOR_STATE_OPERAND_ENTRY;
-    calc.stage = 0;
     return calc;
 }
 
