@@ -1,0 +1,6 @@
+{
+"cmake.sourceDirectory": [
+    "${workspaceFolder}/stm32f411side",
+    "${workspaceFolder}/stm32h750side"
+]
+}
